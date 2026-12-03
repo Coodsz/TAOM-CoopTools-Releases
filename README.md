@@ -6,6 +6,8 @@ The Client Launcher and Server Tool for playing [Tales From the Age of Men](http
 
 Get `Coodsz-TAOM-Tools-v<version>.zip` from the [latest release](https://github.com/haterade22/TAOM-CoopTools-Releases/releases/latest) and unzip it into its own folder.
 
+The first release here is v1.2.29. Until it is out, get the tools from [Coodsz-TAOM](https://github.com/Coodsz/Coodsz-TAOM/releases/latest). The versions before it stay there.
+
 - **Coodsz TAOM Client Launcher.exe** is for joining a server.
 - **Coodsz TAOM Server Tool.exe** is for hosting one.
 
