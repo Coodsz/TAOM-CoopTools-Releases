@@ -95,6 +95,7 @@ export function buildRecords(mods, reportsByEntry = new Map(), { previous = null
     const versions = [];
     for (const r of agree) {
       const v = String(r.version ?? '').trim();
+      // Four part versions with every part 0 to 255 are dropped on purpose: they can't be told apart from an IP address.
       if (recordVersion(v) && !versions.some(x => x.toLowerCase() === v.toLowerCase())) versions.push(v);
     }
     if (versions.length) record.TestedVersions = versions.slice(0, MAX_VERSIONS);

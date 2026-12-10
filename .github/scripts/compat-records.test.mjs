@@ -180,6 +180,12 @@ test('a Steam ID, a name, an address or a bare number never becomes a tested ver
   assert.ok(!buildRecords(mods, new Map([[mods[0], junk]])).Records[0].TestedCoopVersion, 'no Coop version from junk');
 });
 
+test('a four part version shaped like an IP address gives no tested version, a three part one does', () => {
+  const mods = [{ id: 'M', name: 'M', status: 'Works', works: 6, broken: 0 }];
+  const reports = ['v1.4.14.32', 'v1.4.14'].map((v, i) => ({ result: 'works', version: v, coop: 'v0.1.8', created: `2026-10-1${i}T00:00:00Z` }));
+  assert.deepEqual(buildRecords(mods, new Map([[mods[0], reports]])).Records[0].TestedVersions, ['v1.4.14']);
+});
+
 test('isVersionText keeps versions and drops everything else', () => {
   for (const ok of ['1.2', 'v0.1.8', 'e1.5.5', 'V2.0.1-beta', '1.2.3-rc1', '10.256.0.1', '1.2.3.4.5', '1.' + '2'.repeat(38)]) assert.ok(isVersionText(ok), ok);
   // Every four part number of 0 to 255 is refused, whatever its first part, so Harmony's 2.4.2.248 shows no version.
