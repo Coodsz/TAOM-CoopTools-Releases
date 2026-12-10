@@ -174,15 +174,16 @@ test('a Steam ID, a name, an address or a bare number never becomes a tested ver
   const sent = ['76561198000000000', 'Bob', '1 Bob', '192.168.1.10', '12', 'v1.2.0', 'V0.1.8 beta'];
   const reports = sent.map((v, i) => ({ result: 'works', version: v, coop: v, created: `2026-10-1${i}T00:00:00Z` }));
   const record = buildRecords(mods, new Map([[mods[0], reports]])).Records[0];
-  assert.deepEqual(record.TestedVersions, ['v1.2.0'], 'a version with a space fits the page but not a record');
+  assert.deepEqual(record.TestedVersions, ['v1.2.0'], 'a version with a space is refused');
   assert.equal(record.TestedCoopVersion, 'v1.2.0');
   const junk = ['76561198000000000', 'Bob', '1 Bob', '192.168.1.10', '12'].map(v => ({ result: 'works', version: v, coop: v, created: '2026-10-10T00:00:00Z' }));
   assert.ok(!buildRecords(mods, new Map([[mods[0], junk]])).Records[0].TestedCoopVersion, 'no Coop version from junk');
 });
 
 test('isVersionText keeps versions and drops everything else', () => {
-  for (const ok of ['1.2', 'v0.1.8', 'e1.5.5', 'v2.0.8.8', '2.4.2.248', '8.8.8.8', '10.256.0.1', '0.1.0.0', 'v192.168.1.10', 'V2.0.1 beta', '0.1.9 nightly 2026-11-27', '1.' + '2'.repeat(38)]) assert.ok(isVersionText(ok), ok);
-  for (const no of ['', 'Bob', '1 Bob', '12', 'v2', '76561198000000000', 'v1.0 76561198000000000', '192.168.1.10', '10.0.0.1', '255.255.255.255', '0.0.0.0', '1.2.3.4:7210', 'x'.repeat(41), '1.' + '2'.repeat(39)]) assert.ok(!isVersionText(no), no);
+  for (const ok of ['1.2', 'v0.1.8', 'e1.5.5', 'V2.0.1-beta', '1.2.3-rc1', '10.256.0.1', '1.2.3.4.5', '1.' + '2'.repeat(38)]) assert.ok(isVersionText(ok), ok);
+  // Every four part number of 0 to 255 is refused, whatever its first part, so Harmony's 2.4.2.248 shows no version.
+  for (const no of ['', 'Bob', '1 Bob', '12', 'v2', 'v0.1.8 Bob', 'V2.0.1 beta', '76561198000000000', 'v1.0 76561198000000000', '1.76561198000000000', '8.8.8.8', '1.2.3.4', 'v2.0.8.8', '2.4.2.248', '0.1.0.0', 'v192.168.1.10', '192.168.1.10', '10.0.0.1', '255.255.255.255', '0.0.0.0', '1.2.3.4-x', '1.2.3.4:7210', 'x'.repeat(41), '1.' + '2'.repeat(39)]) assert.ok(!isVersionText(no), no);
 });
 
 test('the export is the strict form of the ModderLords schema', () => {
@@ -199,4 +200,3 @@ test('the validator catches what the strict form refuses', () => {
   assert.notDeepEqual(validate({ Records: [{ Id: 'A', Verdict: 'Fine' }] }), []);
   assert.notDeepEqual(intakeErrors({ Records: [{ Id: 'A' }, { Id: 'a' }] }), []);
 });
-

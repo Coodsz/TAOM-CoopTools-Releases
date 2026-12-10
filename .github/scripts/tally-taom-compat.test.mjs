@@ -147,8 +147,23 @@ test('MODS.md lists the mods by status then name with plain words, links, player
   assert.ok(page.includes('[Coodsz TAOM tools](https://github.com/haterade22/TAOM-CoopTools-Releases/releases/latest)'));
   assert.match(page, /\| Mod \| Players \| Checked \| Note \|/);
   assert.ok(page.includes('**Checked** is the day Coodsz or the TAOM team tested it.'));
+  assert.ok(page.includes('The status is set by hand. Player reports never change it; they show in the Players column.'));
   assert.ok(page.includes('| 1 | Players reported it, it has not been checked. |'));
   assert.equal(renderModsPage(doc), page, 'the page only depends on the file');
+});
+
+test('an address, a name or a Steam ID sent as a version never reaches the list file or MODS.md', () => {
+  const junk = ['8.8.8.8', '1.2.3.4', 'v0.1.8 Bob', '76561198000000000'];
+  const issues = junk.flatMap((v, i) => [
+    anon(`anon-${'abcd'[i].repeat(8)}`, `Junk${i}`, 'works', { versions: [v, v, v] }),
+    anon(`anon-${'0123'[i].repeat(8)}`, 'RTSCamera', 'works', { created: `2026-10-2${i}T00:00:00Z`, versions: [v, v, v] }),
+  ]);
+  const { doc } = tally(hand(), issues);
+  assert.equal(doc.mods.find(m => m.id === 'RTSCamera').works, 4, 'the reports still count');
+  assert.equal(doc.community.length, 4);
+  const out = serializeTaom(doc) + renderModsPage(doc);
+  for (const v of [...junk, 'Bob']) assert.ok(!out.includes(v), v);
+  assert.ok(doc.mods.concat(doc.community).every(m => !('played' in m)), 'nothing shows as played');
 });
 
 test('the overhaul lists keep and show the versions of the newest report', () => {

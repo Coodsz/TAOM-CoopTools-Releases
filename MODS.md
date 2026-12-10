@@ -1,6 +1,7 @@
 # TAOM mod list
 
 Which mods work with TAOM in Coop, checked by Coodsz or the TAOM team and reported by players. The Coodsz TAOM tools show the same list.
+The status is set by hand. Player reports never change it; they show in the Players column.
 This page is written again on its own from [compat/taom-mod-compat.json](compat/taom-mod-compat.json) whenever a player report is counted.
 
 ## Setup

@@ -295,8 +295,8 @@ test('the newest report is the one filed last, and the higher issue number break
 
 test('only text that reads like a version shows as played', () => {
   const played = v => newestReport([{ number: 1, created: '2026-11-01T00:00:00Z', version: v }]).played?.mod;
-  for (const ok of ['1.2', 'v0.1.8', 'e1.5.2', 'V2.0.1 beta', '0.1.9 nightly 2026-11-27']) assert.equal(played(ok), ok);
-  for (const no of ['John Smith', 'DESKTOP-ABC123', '76561198000000000', '76561200123456789', 'v0.1 76561200123456789', '1 Bob', '12', '192.168.1.10', '']) assert.equal(played(no), undefined, no);
+  for (const ok of ['1.2', 'v0.1.8', 'e1.5.2', 'V2.0.1-beta']) assert.equal(played(ok), ok);
+  for (const no of ['John Smith', 'DESKTOP-ABC123', '76561198000000000', '76561200123456789', 'v0.1 76561200123456789', '1 Bob', 'v0.1.8 Bob', 'V2.0.1 beta', '0.1.9 nightly 2026-11-27', '12', '192.168.1.10', '8.8.8.8', '1.2.3.4', '2.4.2.248', '']) assert.equal(played(no), undefined, no);
 });
 
 test('headings pasted into What happened are not answers', () => {

@@ -204,12 +204,14 @@ export const LISTS = {
     game: 'TAOM',
     versionKey: 'taom',
     repo: 'haterade22/TAOM-CoopTools-Releases',
-    // The status is set by hand, by Coodsz or the TAOM team.
     meanings: () => ({ ...tagMeanings('TAOM'), safe: 'Tested in Coop, a TAOM server with a player joining.' }),
     notChecked: 'Players reported it, it has not been checked.',
     checkedName: 'Checked',
     checkedLegend: '**Checked** is the day Coodsz or the TAOM team tested it.',
-    about: ['Which mods work with TAOM in Coop, checked by Coodsz or the TAOM team and reported by players. The Coodsz TAOM tools show the same list.'],
+    about: [
+      'Which mods work with TAOM in Coop, checked by Coodsz or the TAOM team and reported by players. The Coodsz TAOM tools show the same list.',
+      'The status is set by hand. Player reports never change it; they show in the Players column.',
+    ],
     report: logsPageReport('TAOM', REPORT_FORM_URL),
   },
   ad1259: {
