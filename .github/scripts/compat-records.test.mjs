@@ -23,7 +23,8 @@ export function validate(value, node = schema, path = '$', errors = []) {
   const t = typeOf(value);
   if (node.type) {
     const types = [].concat(node.type);
-    if (!types.some(x => x === t || (x === 'number' && t === 'integer'))) errors.push(`${path}: type ${t}, wanted ${types}`);
+    const integerIsNumber = x => x === 'number' && t === 'integer';
+    if (!types.some(x => x === t || integerIsNumber(x))) errors.push(`${path}: type ${t}, wanted ${types}`);
   }
   if ('const' in node && value !== node.const) errors.push(`${path}: not ${node.const}`);
   if (node.enum && !node.enum.includes(value)) errors.push(`${path}: ${value} not in ${node.enum}`);
@@ -187,9 +188,9 @@ test('a four part version shaped like an IP address gives no tested version, a t
 });
 
 test('isVersionText keeps versions and drops everything else', () => {
-  for (const ok of ['1.2', 'v0.1.8', 'e1.5.5', 'V2.0.1-beta', '1.2.3-rc1', '10.256.0.1', '1.2.3.4.5', '1.' + '2'.repeat(38)]) assert.ok(isVersionText(ok), ok);
+  for (const ok of ['1.2', 'v0.1.8', 'e1.5.5', 'V2.0.1-beta', '1.2.3-rc1', '1.0rc1', 'v1.2.3+build.4', '10.256.0.1', '1.2.3.4.5', '1.' + '2'.repeat(38)]) assert.ok(isVersionText(ok), ok);
   // Every four part number of 0 to 255 is refused, whatever its first part, so Harmony's 2.4.2.248 shows no version.
-  for (const no of ['', 'Bob', '1 Bob', '12', 'v2', 'v0.1.8 Bob', 'V2.0.1 beta', '76561198000000000', 'v1.0 76561198000000000', '1.76561198000000000', '8.8.8.8', '1.2.3.4', 'v2.0.8.8', '2.4.2.248', '0.1.0.0', 'v192.168.1.10', '192.168.1.10', '10.0.0.1', '255.255.255.255', '0.0.0.0', '1.2.3.4-x', '1.2.3.4:7210', 'x'.repeat(41), '1.' + '2'.repeat(39)]) assert.ok(!isVersionText(no), no);
+  for (const no of ['', 'Bob', '1 Bob', '12', 'v2', 'v0.1.8 Bob', 'V2.0.1 beta', '76561198000000000', 'v1.0 76561198000000000', '1.76561198000000000', '8.8.8.8', '1.2.3.4', 'v2.0.8.8', '2.4.2.248', '0.1.0.0', 'v192.168.1.10', '192.168.1.10', '10.0.0.1', '255.255.255.255', '0.0.0.0', '1.2.3.4-x', '1.2.3.4:7210', '192.0.2.1...', '192.0.2.1.', '1.2.alice', '1.2.3.', 'x'.repeat(41), '1.' + '2'.repeat(39)]) assert.ok(!isVersionText(no), no);
 });
 
 test('the export is the strict form of the ModderLords schema', () => {

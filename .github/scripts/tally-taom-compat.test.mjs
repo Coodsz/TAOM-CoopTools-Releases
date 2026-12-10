@@ -153,14 +153,14 @@ test('MODS.md lists the mods by status then name with plain words, links, player
 });
 
 test('an address, a name or a Steam ID sent as a version never reaches the list file or MODS.md', () => {
-  const junk = ['8.8.8.8', '1.2.3.4', 'v0.1.8 Bob', '76561198000000000'];
+  const junk = ['8.8.8.8', '1.2.3.4', '192.0.2.1...', '1.2.alice', 'v0.1.8 Bob', '76561198000000000'];
   const issues = junk.flatMap((v, i) => [
-    anon(`anon-${'abcd'[i].repeat(8)}`, `Junk${i}`, 'works', { versions: [v, v, v] }),
-    anon(`anon-${'0123'[i].repeat(8)}`, 'RTSCamera', 'works', { created: `2026-10-2${i}T00:00:00Z`, versions: [v, v, v] }),
+    anon(`anon-${'abcdef'[i].repeat(8)}`, `Junk${i}`, 'works', { versions: [v, v, v] }),
+    anon(`anon-${'012345'[i].repeat(8)}`, 'RTSCamera', 'works', { created: `2026-10-2${i}T00:00:00Z`, versions: [v, v, v] }),
   ]);
   const { doc } = tally(hand(), issues);
-  assert.equal(doc.mods.find(m => m.id === 'RTSCamera').works, 4, 'the reports still count');
-  assert.equal(doc.community.length, 4);
+  assert.equal(doc.mods.find(m => m.id === 'RTSCamera').works, 6, 'the reports still count');
+  assert.equal(doc.community.length, 6);
   const out = serializeTaom(doc) + renderModsPage(doc);
   for (const v of [...junk, 'Bob']) assert.ok(!out.includes(v), v);
   assert.ok(doc.mods.concat(doc.community).every(m => !('played' in m)), 'nothing shows as played');

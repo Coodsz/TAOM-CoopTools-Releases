@@ -23,15 +23,16 @@ export const RECORD_THRESHOLD = 3;
 export const SCHEMA_VERSION = 1;
 const ID_PATTERN = /^(?=.{1,64}$)[A-Za-z0-9][A-Za-z0-9._-]*(?: [A-Za-z0-9._-]+)*$/;
 const VERSION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._+-]{0,39}$/;
-// One token: an optional v or e, digits and dots (a dot after the first number), then at most a
-// short suffix of letters, digits, dots or hyphens. No spaces, so "v0.1.8 Bob" is refused.
-const VERSION_TEXT = /^(?=.{1,40}$)[ve]?\d+\.\d[\d.]*[A-Za-z0-9.-]{0,16}$/i;
+// One token: an optional v or e, numbers joined by dots, then an optional short suffix that is a
+// few letters (1.0rc1) or starts with - or + (1.2.3-beta, 1.2.3+build.4). No spaces or stray
+// dots, so "v0.1.8 Bob", "1.2.alice" and "192.0.2.1..." are refused.
+const VERSION_TEXT = /^(?=.{1,40}$)[ve]?\d+(?:\.\d+)+(?:[A-Za-z]{1,3}\d*|[-+][A-Za-z0-9]+(?:[.-][A-Za-z0-9]+){0,3})?$/i;
 const STEAM_ID = /7656\d{13}/;
 
 // Shaped like an IPv4 address: the number part has four parts, each 0 to 255. Real versions shaped
 // like that (Harmony's 2.4.2.248) are refused too, since a player's address must never show.
 function isAddressShaped(text) {
-  const parts = /^[ve]?([\d.]+)/i.exec(text)[1].replace(/\.$/, '').split('.');
+  const parts = /^[ve]?([\d.]+)/i.exec(text)[1].split('.');
   return parts.length === 4 && parts.every(p => p !== '' && Number(p) <= 255);
 }
 
