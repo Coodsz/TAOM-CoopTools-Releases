@@ -23,17 +23,19 @@ export const RECORD_THRESHOLD = 3;
 export const SCHEMA_VERSION = 1;
 const ID_PATTERN = /^(?=.{1,64}$)[A-Za-z0-9][A-Za-z0-9._-]*(?: [A-Za-z0-9._-]+)*$/;
 const VERSION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._+-]{0,39}$/;
-// One token: an optional v or e, numbers joined by dots, then an optional short suffix that is a
-// few letters (1.0rc1) or starts with - or + (1.2.3-beta, 1.2.3+build.4). No spaces or stray
-// dots, so "v0.1.8 Bob", "1.2.alice" and "192.0.2.1..." are refused.
-const VERSION_TEXT = /^(?=.{1,40}$)[ve]?\d+(?:\.\d+)+(?:[A-Za-z]{1,3}\d*|[-+][A-Za-z0-9]+(?:[.-][A-Za-z0-9]+){0,3})?$/i;
+// One token: an optional v or e, numbers joined by dots, then an optional release marker
+// (1.0rc1, 1.2.3-beta, 1.2.3-rc.1) and optional numeric build metadata (1.2.3+build.4). Free text
+// in the ending is refused, so "v0.1.8 Bob", "1.2.alice" and "1.2.3-alice" never show.
+const VERSION_TEXT = /^(?=.{1,40}$)[ve]?\d+(?:\.\d+)+(?:-?(?:alpha|beta|rc|pre|preview|nightly|dev|hotfix|hf|a|b)\.?\d*)?(?:\+(?:build\.?)?\d+(?:\.\d+)*)?$/i;
 const STEAM_ID = /7656\d{13}/;
 
-// Shaped like an IPv4 address: the number part has four parts, each 0 to 255. Real versions shaped
-// like that (Harmony's 2.4.2.248) are refused too, since a player's address must never show.
+// Holds an IPv4 address shape anywhere: four numbers in a row joined by dots, each 0 to 255. Real
+// versions shaped like that (Harmony's 2.4.2.248) are refused too, since a player's address must never show.
 function isAddressShaped(text) {
-  const parts = /^[ve]?([\d.]+)/i.exec(text)[1].split('.');
-  return parts.length === 4 && parts.every(p => p !== '' && Number(p) <= 255);
+  return (text.match(/\d+(?:\.\d+)*/g) ?? []).some(run => {
+    const parts = run.split('.').map(Number);
+    return parts.some((_, i) => i + 4 <= parts.length && parts.slice(i, i + 4).every(p => p <= 255));
+  });
 }
 
 /**
@@ -96,7 +98,6 @@ export function buildRecords(mods, reportsByEntry = new Map(), { previous = null
     const versions = [];
     for (const r of agree) {
       const v = String(r.version ?? '').trim();
-      // Four part versions with every part 0 to 255 are dropped on purpose: they can't be told apart from an IP address.
       if (recordVersion(v) && !versions.some(x => x.toLowerCase() === v.toLowerCase())) versions.push(v);
     }
     if (versions.length) record.TestedVersions = versions.slice(0, MAX_VERSIONS);

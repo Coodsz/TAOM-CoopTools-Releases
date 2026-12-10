@@ -385,11 +385,11 @@ export function playersText(e) {
   return countsText(e.works, e.broken, e.clientOnly) + day;
 }
 
-/** The Played on cell: the mod, Coop and Bannerlord versions of the newest player report ("played"). */
+/** The Played on cell: the mod, Coop and Bannerlord versions of the newest player report ("played"). Saved values are checked again, so an older file never shows an address or a name. */
 export function playedText(played) {
   if (!played || typeof played !== 'object') return '';
   return [['Mod', played.mod], ['Coop', played.coop], ['Bannerlord', played.game]]
-    .filter(([, v]) => typeof v === 'string' && v.trim())
+    .filter(([, v]) => typeof v === 'string' && isVersionText(v.trim()))
     .map(([label, v]) => `${label} ${mdCell(withV(v.trim())).replace(/_/g, '\\_')}`)
     .join('<br>');
 }

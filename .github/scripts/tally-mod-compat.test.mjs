@@ -218,9 +218,9 @@ test('the players and played on cells', () => {
   assert.equal(playersText({ works: 2, broken: 1, lastReport: 'soon' }), '2 works, 1 broken');
   assert.equal(playedText(undefined), '');
   assert.equal(playedText('v0.1.8'), '');
-  assert.equal(playedText({ mod: '2.1.0', coop: 'v0.1.9 nightly 2026-11-27', game: '1.5.7' }), 'Mod v2.1.0<br>Coop v0.1.9 nightly 2026-11-27<br>Bannerlord v1.5.7');
-  assert.equal(playedText({ mod: 'e1.5.2', coop: '<b>' }), 'Mod e1.5.2<br>Coop &lt;b>', 'odd text is still escaped');
-  assert.equal(playedText({ mod: '1.2 _beta_' }), 'Mod v1.2 \\_beta\\_', 'no italics');
+  assert.equal(playedText({ mod: '2.1.0', coop: 'v0.1.9-nightly', game: '1.5.7' }), 'Mod v2.1.0<br>Coop v0.1.9-nightly<br>Bannerlord v1.5.7');
+  assert.equal(playedText({ mod: 'e1.5.2', coop: '<b>' }), 'Mod e1.5.2', 'text that is not a version is left out');
+  assert.equal(playedText({ mod: '8.8.8.8', coop: 'v0.1.8 Bob', game: '76561198000000000' }), '', 'a saved address, name or Steam ID never shows');
 });
 
 test('the tally keeps the versions of the newest counted report and drops odd ones', () => {
